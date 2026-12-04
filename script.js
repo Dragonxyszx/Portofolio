@@ -183,16 +183,4 @@
       }
     });
   }
-
-  /* 7. Accessible Running Text Marquee Pause/Play Toggle */
-  const marqueeTrack = document.getElementById('marqueeTrack');
-  const marqueeToggle = document.getElementById('marqueeToggle');
-
-  if (marqueeTrack && marqueeToggle) {
-    marqueeToggle.addEventListener('click', () => {
-      const paused = marqueeTrack.classList.toggle('is-paused');
-      marqueeToggle.setAttribute('aria-pressed', String(paused));
-      marqueeToggle.setAttribute('aria-label', paused ? 'Jalankan teks berjalan' : 'Jeda teks berjalan');
-    });
-  }
 })();
