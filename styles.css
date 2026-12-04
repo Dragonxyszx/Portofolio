@@ -669,6 +669,114 @@ button {
 }
 
 /* ==========================================================================
+   RUNNING TEXT MARQUEE RIBBON (Between Hero and About Me)
+   ========================================================================== */
+.marquee-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px 15px 24px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(100deg, #071e46 0%, #0e3272 48%, #1a4ea8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 18px 38px -16px rgba(8, 36, 84, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.marquee-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.marquee-strip:hover .marquee-track,
+.marquee-strip:focus-within .marquee-track,
+.marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding-right: 26px;
+  flex-shrink: 0;
+}
+
+.marquee-item {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+}
+
+.marquee-item--accent {
+  color: #b7d2ff;
+}
+
+.marquee-sep {
+  color: #79a7fb;
+  flex-shrink: 0;
+}
+
+.marquee-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.marquee-toggle:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(1.06);
+}
+
+.marquee-toggle .icon-play {
+  display: none;
+}
+
+.marquee-toggle[aria-pressed='true'] .icon-pause {
+  display: none;
+}
+
+.marquee-toggle[aria-pressed='true'] .icon-play {
+  display: block;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ==========================================================================
    ABOUT ME SECTION (Split editorial with signature Arched Portrait)
    ========================================================================== */
 .about-panel {
@@ -1942,6 +2050,11 @@ button {
     padding: 22px 18px;
   }
 
+  .marquee-strip {
+    border-radius: 18px;
+    padding: 12px 12px 12px 16px;
+  }
+
   .hero-display-word {
     font-size: 3.2rem;
   }
@@ -1975,5 +2088,19 @@ button {
   .js-ready .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  .marquee-group[aria-hidden='true'] {
+    display: none;
+  }
+
+  .marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 10px;
   }
 }
