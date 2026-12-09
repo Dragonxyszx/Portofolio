@@ -183,4 +183,78 @@
       }
     });
   }
+
+  /* 7. Looping Background Music
+     Browsers block audible autoplay until the visitor interacts with the page.
+     Strategy: try autoplay immediately; if blocked, start on the first
+     click / tap / key press / scroll. A floating button lets visitors mute. */
+  const bgMusic = document.getElementById('bgMusic');
+  const musicToggle = document.getElementById('musicToggle');
+
+  if (bgMusic && musicToggle) {
+    bgMusic.loop = true;
+    bgMusic.volume = 0.5;
+
+    let userMuted = false;
+    const unlockEvents = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend', 'touchstart', 'wheel', 'scroll'];
+
+    const updateUI = () => {
+      const playing = !bgMusic.paused;
+      musicToggle.setAttribute('aria-pressed', String(playing));
+      musicToggle.setAttribute('aria-label', playing ? 'Matikan musik latar' : 'Putar musik latar');
+      musicToggle.classList.toggle('is-waiting', !playing && !userMuted);
+    };
+
+    const removeUnlock = () => {
+      unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockHandler, true));
+    };
+
+    const tryPlay = () => {
+      const result = bgMusic.play();
+      if (result && typeof result.then === 'function') {
+        return result.then(() => { removeUnlock(); updateUI(); return true; })
+                     .catch(() => { updateUI(); return false; });
+      }
+      removeUnlock();
+      updateUI();
+      return Promise.resolve(true);
+    };
+
+    function unlockHandler(event) {
+      if (userMuted) return;
+      // Let the toggle button handle its own click
+      if (event.target && event.target.closest && event.target.closest('#musicToggle')) return;
+      tryPlay();
+    }
+
+    unlockEvents.forEach((evt) =>
+      window.addEventListener(evt, unlockHandler, { capture: true, passive: true })
+    );
+
+    musicToggle.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        userMuted = false;
+        tryPlay();
+      } else {
+        userMuted = true;
+        bgMusic.pause();
+        removeUnlock();
+        updateUI();
+      }
+    });
+
+    // Safety net: restart if loop is ever interrupted
+    bgMusic.addEventListener('ended', () => {
+      if (!userMuted) {
+        bgMusic.currentTime = 0;
+        tryPlay();
+      }
+    });
+
+    bgMusic.addEventListener('play', updateUI);
+    bgMusic.addEventListener('pause', updateUI);
+
+    // Attempt autoplay right away (works if browser allows it)
+    tryPlay();
+  }
 })();
